@@ -9,7 +9,8 @@
   "scripts": {
     "start": "functions-framework --target=soratamafy --port=8080",
     "server": "node server.js",
-    "dev": "functions-framework --target=soratamafy --port=8080"
+    "dev": "functions-framework --target=soratamafy --port=8080",
+    "test": "node --test"
   },
   "dependencies": {
     "@google-cloud/functions-framework": "^3.4.2",

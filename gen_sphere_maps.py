@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-gen_sphere_maps.py  –  Generates the four sphere-map PNGs for Reality Marble.
+gen_sphere_maps.py  –  Generates the static geometry sphere-map PNGs for Reality Marble.
 
 Physics: Authentic optical ray deflection through a solid glass sphere (n=1.5).
   When an incident light ray enters a spherical ball lens at normalized radius r in [0, 1]:
@@ -13,14 +13,14 @@ Physics: Authentic optical ray deflection through a solid glass sphere (n=1.5).
     - Smoothly compresses details toward the periphery.
     - Eliminates edge clamping, singularities, and streaking artifacts.
 
-  Specular highlight flare: Completely eliminated to ensure the scene inside the
-  transparent glass marble remains crystal clear and unobscured.
+  Dynamic scene-driven lighting (specular highlight, opposite internal reflection,
+  subtle shadow crescent, and scene-tinted Fresnel rim) is generated per photo by
+  gen_scene_lighting.py.
 
-Outputs (all SPHERE_SIZE × SPHERE_SIZE, 16-bit grey PNG):
-  sphere_lutx_v5.png   – X source coordinate (value in [0, 1])
-  sphere_luty_v5.png   – Y source coordinate (value in [0, 1])
-  sphere_mask_v5.png   – circular alpha mask (smooth anti-aliased edge)
-  sphere_overlay_v5.png – lighting overlay (Fresnel rim darkening, no specular flare)
+Outputs (all SPHERE_SIZE × SPHERE_SIZE greyscale PNGs):
+  sphere_lutx_v7.png – X source coordinate (16-bit grey, value in [0, 1])
+  sphere_luty_v7.png – Y source coordinate (16-bit grey, value in [0, 1])
+  sphere_mask_v7.png – circular alpha mask (8-bit grey, smooth anti-aliased edge)
 
 Usage:  python3 gen_sphere_maps.py <output_dir> <sphere_size>
 """
@@ -66,28 +66,17 @@ def main():
         img = Image.fromarray((arr * 65535).astype(np.uint16))
         img.save(path)
 
-    save_lut(src_x, os.path.join(out_dir, 'sphere_lutx_v5.png'))
-    save_lut(src_y, os.path.join(out_dir, 'sphere_luty_v5.png'))
+    save_lut(src_x, os.path.join(out_dir, 'sphere_lutx_v7.png'))
+    save_lut(src_y, os.path.join(out_dir, 'sphere_luty_v7.png'))
 
     # ── Circular alpha mask ─────────────────────────────────────────────────
     # White disc with a smooth anti-aliased edge
     mask = np.where(r <= 1.0, 255.0, 0.0).astype(np.float32)
     mask_img = Image.fromarray(mask.astype(np.uint8), mode='L')
     mask_img = mask_img.filter(ImageFilter.GaussianBlur(radius=1.5))
-    mask_img.save(os.path.join(out_dir, 'sphere_mask_v5.png'))
+    mask_img.save(os.path.join(out_dir, 'sphere_mask_v7.png'))
 
-    # ── Lighting overlay (for HardLight composite) ───────────────────────────
-    # Fresnel rim darkening: 0.5 at center (neutral under HardLight, zero brightness change,
-    # subject 100% visible), dropping smoothly to 0.0 at the rim to provide realistic
-    # 3D glass spherical volume and depth. Specular flare is eliminated (spec = 0).
-    nx_ov = 2.0 * (np.arange(S) + 0.5) / S - 1.0
-    nxg, nyg = np.meshgrid(nx_ov, nx_ov)
-    r2ov = nxg**2 + nyg**2
-    fresnel = np.where(r2ov <= 1.0, 0.5 * (1.0 - np.power(r2ov, 2.5)), 0.0)
-    ov_img = Image.fromarray((fresnel * 255).astype(np.uint8), mode='L')
-    ov_img.save(os.path.join(out_dir, 'sphere_overlay_v5.png'))
-
-    print(f'Sphere maps (v5) written to {out_dir} (size={S}x{S})', flush=True)
+    print(f'Sphere geometry maps (v7) written to {out_dir} (size={S}x{S})', flush=True)
 
 if __name__ == '__main__':
     main()
