@@ -16,11 +16,11 @@ Physics: Authentic optical ray deflection through a solid glass sphere (n=1.5).
   Specular highlight flare: Completely eliminated to ensure the scene inside the
   transparent glass marble remains crystal clear and unobscured.
 
-Outputs (all SPHERE_SIZE × SPHERE_SIZE, 16-bit grey PNG):
-  sphere_lutx_v5.png   – X source coordinate (value in [0, 1])
-  sphere_luty_v5.png   – Y source coordinate (value in [0, 1])
-  sphere_mask_v5.png   – circular alpha mask (smooth anti-aliased edge)
-  sphere_overlay_v5.png – lighting overlay (Fresnel rim darkening, no specular flare)
+Outputs (all SPHERE_SIZE × SPHERE_SIZE greyscale PNGs):
+  sphere_lutx_v5.png    – X source coordinate (16-bit grey, value in [0, 1])
+  sphere_luty_v5.png    – Y source coordinate (16-bit grey, value in [0, 1])
+  sphere_mask_v5.png    – circular alpha mask (8-bit grey, smooth anti-aliased edge)
+  sphere_overlay_v5.png – lighting overlay (8-bit grey, Fresnel rim darkening, no specular flare)
 
 Usage:  python3 gen_sphere_maps.py <output_dir> <sphere_size>
 """

@@ -14,18 +14,18 @@ Transform regular images into authentic **Soratama** (宙玉 / glass marble) sty
 
 Soratama is a photographic technique where a clear glass sphere is positioned in front of the lens. The physics of a glass ball lens produces:
 1. **Optical Inversion**: Light rays invert inside the sphere (upside down and flipped horizontally).
-2. **2D Radial Spherical Distortion**: Radial magnification in the center with optical compression towards the sphere boundary.
-3. **Glass Marble 3D Shading & Specular Highlights**: Directional light highlights and subtle edge darkening give the sphere physical depth.
-4. **Bokeh Background**: The surrounding background outside the marble remains in its upright orientation with an out-of-focus blur.
+2. **2D Radial Spherical Distortion**: Radial magnification in the center with optical compression towards the sphere boundary via Snell's law ray deflection (`gen_sphere_maps.py`).
+3. **Fresnel Rim Darkening**: Subtle edge darkening gives the sphere 3D glass depth without specular flare obscuring the subject.
+4. **Bokeh Background**: The surrounding background outside the marble remains blurred for depth of field (rotated 180° relative to the sphere so the marble subject reads upright).
 
 ---
 
 ## Modern Cloud Architecture
 
 - **Google Cloud Functions (2nd Gen) / Cloud Run Functions**: Uses `@google-cloud/functions-framework` with Node.js 20+ runtime.
-- **Google Cloud Run Container Deployment**: Includes a `Dockerfile` with pre-installed `imagemagick` for fully portable container execution.
+- **Google Cloud Run Container Deployment**: Includes a `Dockerfile` with pre-installed `imagemagick`, `python3-numpy`, and `python3-pil` for fully portable container execution.
 - **Standalone Express Server**: Built-in `server.js` for local development and self-hosted environments.
-- **Enhanced 2D Radial Distortion**: Mathematical 2D coordinate LUTs replace 1D approximations for authentic radial refraction.
+- **Enhanced 2D Radial Distortion**: Vectorized Python/NumPy script generates 2D coordinate LUTs for authentic Snell's law refraction.
 
 ---
 
@@ -34,6 +34,7 @@ Soratama is a photographic technique where a clear glass sphere is positioned in
 ### Prerequisites
 - Node.js >= 20.0.0
 - ImageMagick (`convert` CLI) installed on your system
+- Python 3 with `numpy` and `Pillow` (`PIL`) installed (used to generate the sphere maps on cold start)
 
 ### 1. Install Dependencies
 ```bash
@@ -51,6 +52,12 @@ The function will be available at `http://localhost:8080`.
 npm run server
 ```
 Access the interactive web UI at `http://localhost:3000`.
+
+### 4. Run Tests
+```bash
+npm test
+```
+Uses Node's built-in test runner (`node --test`) with zero extra dev dependencies.
 
 ---
 
@@ -86,7 +93,7 @@ gcloud run deploy reality-marble \
 Transforms an uploaded image into a Soratama photo.
 
 - **Content-Type**: `multipart/form-data`
-- **Form Field**: `upload` (image file)
+- **Form Field**: `upload` (image file, max 20 MB)
 
 #### Query Parameters:
 - `?base64`: Returns HTML image tag containing base64 data URI (or JSON when `?json` is also passed).

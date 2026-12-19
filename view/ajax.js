@@ -26,7 +26,7 @@ $(function() {
                 var msg = (xhr.responseJSON && xhr.responseJSON.message) || xhr.responseText || error || "Upload failed";
                 $ajax_div.append($("<div>").addClass("notification is-danger").text("Error: " + msg));
             }
-        }).done(function() {
+        }).always(function() {
             loading.remove();
         });
     });
