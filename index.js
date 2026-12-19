@@ -32,11 +32,11 @@ const BG_WIDTH = 2048;   // Background canvas width
 const BG_HEIGHT = 1536;  // Background canvas height
 const MAX_UPLOAD_BYTES = 20 * 1024 * 1024; // 20 MB upload limit
 
-// Persistent sphere maps in temp directory (v5 = authentic glass optics with Fresnel rim darkening, no specular flare)
-const sphere_lutxFilename = path.join(os.tmpdir(), 'sphere_lutx_v5.png');
-const sphere_lutyFilename = path.join(os.tmpdir(), 'sphere_luty_v5.png');
-const sphere_maskFilename = path.join(os.tmpdir(), 'sphere_mask_v5.png');
-const sphere_overlayFilename = path.join(os.tmpdir(), 'sphere_overlay_v5.png');
+// Persistent sphere maps in temp directory (v6 = soft Fresnel rim shading without black outline or specular flare)
+const sphere_lutxFilename = path.join(os.tmpdir(), 'sphere_lutx_v6.png');
+const sphere_lutyFilename = path.join(os.tmpdir(), 'sphere_luty_v6.png');
+const sphere_maskFilename = path.join(os.tmpdir(), 'sphere_mask_v6.png');
+const sphere_overlayFilename = path.join(os.tmpdir(), 'sphere_overlay_v6.png');
 
 let sphereMapsPromise = null;
 
@@ -78,8 +78,8 @@ function sphereMapsExist() {
  *   Δθ(r) = 2 * (arcsin(r) - arcsin(r / n)), normalized by θ_max
  *
  * Overlay (composited with HardLight over the distorted marble):
- *   − Fresnel rim darkening: 0.5 * (1 - r^5), neutral at center (0.5) and
- *     darkening smoothly to 0 at the rim for 3D spherical depth.
+ *   − Soft Fresnel rim shading: 0.5 - 0.14 * r^4 (clamped at r=1), neutral at center (0.5)
+ *     and gently tapering to 0.36 at the rim (~28% darkening) without a black outline.
  *   − No specular highlight flare, keeping the transmitted subject clear.
  */
 async function ensureSphereMaps() {
